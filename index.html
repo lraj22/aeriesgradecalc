@@ -13,8 +13,35 @@
 	</head>
 	<body>
 		<h1>Aeries Grade Calculator</h1>
-		<p>Copy-paste the "Totals" table at the bottom of your gradebook details for a course.</p>
+		<h2>Import</h2>
+		<p>Open the gradebook details for a course. Select all the text on the page and paste it into the textbox below -- it will find the necessary information and autofill it. Feel free to copy just the table if you prefer. Or, you can manually edit the grade sections below.</p>
 		<textarea id="dataDump"></textarea><br>
-		<button type="button">Load point totals</button>
+		<button type="button" id="loadData">Load point totals</button>
+		<h2>Grade Sections</h2>
+		<p>TBD</p>
+		<h2>Edit Assignments</h2>
+		<p>TBD</p>
+		<script>
+			(async function () {
+				let dataDump = document.getElementById("dataDump");
+				let loadData = document.getElementById("loadData");
+				loadData.onclick = _ => {
+					let parsedData = dataDump.value
+						.split("\n") // go line by line
+						.filter(k => k.indexOf("\t") !== -1) // do not consider lines without \t
+						.map(k => k.split("\t")) // table cells are split with \t
+						.filter(k => k.length === 6) // remove other \t-using things, leaving only table rows
+						.filter(k => !((k[0] === "Total") && (k[1] === ""))) // remove "Total" row
+					;
+					parsedData = parsedData.map(k => ({
+						"name": k[0],
+						"weight": parseFloat(k[1].slice(0, -1)) / 100,
+						"earned": parseFloat(k[2]),
+						"maximum": parseFloat(k[3]),
+					}));
+					console.log(parsedData);
+				};
+			})();
+		</script>
 	</body>
 </html>

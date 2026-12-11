@@ -13,19 +13,30 @@
 	</head>
 	<body>
 		<h1>Aeries Grade Calculator</h1>
+		
 		<h2>Import</h2>
 		<p>Open the gradebook details for a course. Select all the text on the page and paste it into the textbox below -- it will find the necessary information and autofill it. Feel free to copy just the table if you prefer. Or, you can manually edit the grade sections below.</p>
 		<textarea id="dataDump"></textarea><br>
 		<button type="button" id="loadData">Load point totals</button>
+		
 		<h2>Grade Sections</h2>
-		<p>TBD</p>
-		<h2>Edit Assignments</h2>
-		<p>TBD</p>
+		<p>Confirm and edit your grade sections below. TBD</p>
+		<div id="sections"></div>
+		
+		<h2>Add/drop/change Assignments</h2>
+		<p>Test out how your grade changes when you edit your assignments. TBD</p>
+		<div id="assignments"></div>
+		
+		<h2>Grades</h2>
+		<p>Your grades will look like this, considering your edits. TBD</p>
+		<div id="grades"></div>
+		
 		<script>
 			(async function () {
 				let dataDump = document.getElementById("dataDump");
 				let loadData = document.getElementById("loadData");
 				loadData.onclick = _ => {
+					// Convert raw text data into useful labels and numbers
 					let parsedData = dataDump.value
 						.split("\n") // go line by line
 						.filter(k => k.indexOf("\t") !== -1) // do not consider lines without \t
@@ -34,12 +45,14 @@
 						.filter(k => !((k[0] === "Total") && (k[1] === ""))) // remove "Total" row
 					;
 					parsedData = parsedData.map(k => ({
-						"name": k[0],
-						"weight": parseFloat(k[1].slice(0, -1)) / 100,
-						"earned": parseFloat(k[2]),
-						"maximum": parseFloat(k[3]),
+						"name": k[0], // something like "Assessments"
+						"weight": parseFloat(k[1].slice(0, -1)) / 100, // something like "60.00%" -> "60.00" -> 60 -> 0.6
+						"earned": parseFloat(k[2]), // something like "143.5" -> 143.5
+						"maximum": parseFloat(k[3]), // something like "150" -> 150
 					}));
 					console.log(parsedData);
+					
+					// Next: Put this newfound data into the sections region
 				};
 			})();
 		</script>

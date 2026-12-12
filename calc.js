@@ -30,9 +30,11 @@ loadData.onclick = _ => {
 		
 		let weightInput = document.createElement("input");
 		weightInput.className = "weight";
-		weightInput.type = "number";
+		weightInput.type = "text";
 		weightInput.step = "any";
-		weightInput.value = categoryData.weight;
+		weightInput.value = categoryData.weight * 100 + "%";
+		weightInput.setAttribute("data-oldvalue", weightInput.value);
+		weightInput.oninput = handlePercentageInput;
 		catEl.appendChild(weightInput);
 		
 		let earnedInput = document.createElement("input");
@@ -52,3 +54,41 @@ loadData.onclick = _ => {
 		sections.appendChild(catEl);
 	});
 };
+
+function handlePercentageInput (e) {
+	let target = e.target;
+	let oldValue = target.getAttribute("data-oldvalue");
+	console.group(oldValue, target.value);
+	let { selectionStart, selectionEnd } = target;
+	let simplifiedValue = target.value.replace(/[^0-9.]/g, "").split(".");
+	if (simplifiedValue.length > 1) simplifiedValue = simplifiedValue[0] + "." + simplifiedValue.slice(1).join("");
+	else simplifiedValue = simplifiedValue[0];
+	const wasValid = (simplifiedValue.length === (target.value.length - 1)); // if the only difference between the simplified value and a valid number was a % sign, it was valid.
+	console.log("simplified valid", simplifiedValue, wasValid);
+	try {
+		let numeric = parseInt(simplifiedValue.replace(".", ""));
+		let numMainDigits = (simplifiedValue.indexOf(".") === -1) ? simplifiedValue.length : (simplifiedValue.indexOf("."));
+		numeric *= 100;
+		
+		// drop extra digits
+		numeric /= Math.pow(10, Math.max(0, numMainDigits - 2)); // reduce the number to within 100%
+		while (numeric > 10000) numeric /= 10; // move extra digits to decimals...
+		numeric = Math.trunc(numeric); // ... and truncate them out
+		
+		numeric = numeric / 100;
+		console.log(simplifiedValue, numMainDigits, numeric);
+		target.value = numeric + "%";
+		if (wasValid) {
+			let newPos = selectionStart;
+			console.log("simplified len, old len", simplifiedValue.length, oldValue.length);
+			target.setSelectionRange(newPos, newPos);
+		}
+		else target.setSelectionRange(simplifiedValue.length - 1, simplifiedValue.length - 1);
+	} catch (err) {
+		console.error(err);
+		target.value = "%";
+		target.setSelectionRange(0, 0);
+	}
+	target.setAttribute("data-oldvalue", target.value);
+	console.groupEnd();
+}

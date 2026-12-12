@@ -1,6 +1,8 @@
 let dataDump = document.getElementById("dataDump");
 let loadData = document.getElementById("loadData");
 let sections = document.getElementById("sections");
+let addSection = document.getElementById("addSection");
+let newSectionCounter = 1;
 loadData.onclick = _ => {
 	// Convert raw text data into useful labels and numbers
 	let parsedData = dataDump.value
@@ -20,40 +22,56 @@ loadData.onclick = _ => {
 	
 	// Next: Put this newfound data into the sections region
 	sections.querySelectorAll(".category").forEach(k => k.remove());
-	parsedData.forEach(categoryData => {
-		let catEl = document.createElement("div");
-		catEl.className = "category";
-		
-		let label = document.createElement("label");
-		label.textContent = categoryData.name;
-		catEl.appendChild(label);
-		
-		let weightInput = document.createElement("input");
-		weightInput.className = "weight";
-		weightInput.type = "text";
-		weightInput.step = "any";
-		weightInput.value = categoryData.weight * 100 + "%";
-		weightInput.setAttribute("data-oldvalue", weightInput.value);
-		weightInput.oninput = handlePercentageInput;
-		catEl.appendChild(weightInput);
-		
-		let earnedInput = document.createElement("input");
-		earnedInput.className = "earned";
-		earnedInput.type = "number";
-		earnedInput.step = "any";
-		earnedInput.value = categoryData.earned;
-		catEl.appendChild(earnedInput);
-		
-		let maximumInput = document.createElement("input");
-		maximumInput.className = "maximum";
-		maximumInput.type = "number";
-		maximumInput.step = "any";
-		maximumInput.value = categoryData.maximum;
-		catEl.appendChild(maximumInput);
-		
-		sections.appendChild(catEl);
-	});
+	parsedData.forEach(categoryData => addGradeSection(categoryData));
 };
+
+function addGradeSection (categoryData) {
+	let catEl = document.createElement("div");
+	catEl.className = "category";
+	
+	let label = document.createElement("label");
+	label.textContent = categoryData.name;
+	catEl.appendChild(label);
+	
+	let weightInput = document.createElement("input");
+	weightInput.className = "weight";
+	weightInput.type = "text";
+	weightInput.step = "any";
+	weightInput.value = categoryData.weight * 100 + "%";
+	weightInput.setAttribute("data-oldvalue", weightInput.value);
+	weightInput.oninput = handlePercentageInput;
+	catEl.appendChild(weightInput);
+	
+	let earnedInput = document.createElement("input");
+	earnedInput.className = "earned";
+	earnedInput.type = "number";
+	earnedInput.step = "any";
+	earnedInput.value = categoryData.earned;
+	catEl.appendChild(earnedInput);
+	
+	let maximumInput = document.createElement("input");
+	maximumInput.className = "maximum";
+	maximumInput.type = "number";
+	maximumInput.step = "any";
+	maximumInput.value = categoryData.maximum;
+	catEl.appendChild(maximumInput);
+	
+	let removeBtn = document.createElement("button");
+	removeBtn.type = "button";
+	removeBtn.textContent = "Remove";
+	removeBtn.onclick = e => {
+		e.target.parentNode.remove();
+	};
+	catEl.appendChild(removeBtn);
+	
+	sections.appendChild(catEl);
+}
+addSection.onclick = _ => addGradeSection({
+	"name": "New section " + newSectionCounter++,
+	"weight": 0,
+	"earned": 0,
+	"maximum": 0,
+});
 
 function handlePercentageInput (e) {
 	let target = e.target;
@@ -64,7 +82,7 @@ function handlePercentageInput (e) {
 	if (simplifiedValue.length > 1) simplifiedValue = simplifiedValue[0] + "." + simplifiedValue.slice(1).join("");
 	else simplifiedValue = simplifiedValue[0];
 	const wasValid = (simplifiedValue.length === (target.value.length - 1)); // if the only difference between the simplified value and a valid number was a % sign, it was valid.
-	console.log("simplified valid", simplifiedValue, wasValid);
+	console.log("simplified", simplifiedValue, "valid", wasValid);
 	try {
 		let numeric = parseInt(simplifiedValue.replace(".", ""));
 		let numMainDigits = (simplifiedValue.indexOf(".") === -1) ? simplifiedValue.length : (simplifiedValue.indexOf("."));
@@ -80,7 +98,7 @@ function handlePercentageInput (e) {
 		target.value = numeric + "%";
 		if (wasValid) {
 			let newPos = selectionStart;
-			console.log("simplified len, old len", simplifiedValue.length, oldValue.length);
+			console.log("simplified len", simplifiedValue.length, "old len", oldValue.length);
 			target.setSelectionRange(newPos, newPos);
 		}
 		else target.setSelectionRange(simplifiedValue.length - 1, simplifiedValue.length - 1);
@@ -91,4 +109,6 @@ function handlePercentageInput (e) {
 	}
 	target.setAttribute("data-oldvalue", target.value);
 	console.groupEnd();
+	
+	// todo: add section total 100% checker
 }

@@ -9,6 +9,9 @@
 				width: 500px;
 				height: 200px;
 			}
+			.weight:after {
+				content: "%";
+			}
 		</style>
 	</head>
 	<body>
@@ -35,6 +38,7 @@
 			(async function () {
 				let dataDump = document.getElementById("dataDump");
 				let loadData = document.getElementById("loadData");
+				let sections = document.getElementById("sections");
 				loadData.onclick = _ => {
 					// Convert raw text data into useful labels and numbers
 					let parsedData = dataDump.value
@@ -53,6 +57,38 @@
 					console.log(parsedData);
 					
 					// Next: Put this newfound data into the sections region
+					sections.querySelectorAll(".category").forEach(k => k.remove());
+					parsedData.forEach(categoryData => {
+						let catEl = document.createElement("div");
+						catEl.className = "category";
+						
+						let label = document.createElement("label");
+						label.textContent = categoryData.name;
+						catEl.appendChild(label);
+						
+						let weightInput = document.createElement("input");
+						weightInput.className = "weight";
+						weightInput.type = "number";
+						weightInput.step = "any";
+						weightInput.value = categoryData.weight;
+						catEl.appendChild(weightInput);
+						
+						let earnedInput = document.createElement("input");
+						earnedInput.className = "earned";
+						earnedInput.type = "number";
+						earnedInput.step = "any";
+						earnedInput.value = categoryData.earned;
+						catEl.appendChild(earnedInput);
+						
+						let maximumInput = document.createElement("input");
+						maximumInput.className = "maximum";
+						maximumInput.type = "number";
+						maximumInput.step = "any";
+						maximumInput.value = categoryData.maximum;
+						catEl.appendChild(maximumInput);
+						
+						sections.appendChild(catEl);
+					});
 				};
 			})();
 		</script>

@@ -1,8 +1,14 @@
 let dataDump = document.getElementById("dataDump");
 let loadData = document.getElementById("loadData");
+
 let sections = document.getElementById("sections");
 let addSection = document.getElementById("addSection");
 let newSectionCounter = 1;
+
+let assignments = document.getElementById("assignments");
+let addAssignment = document.getElementById("addAssignment");
+let newAssignmentCounter = 1;
+
 let grades = document.getElementById("grades");
 loadData.onclick = _ => {
 	// Convert raw text data into useful labels and numbers
@@ -24,16 +30,24 @@ loadData.onclick = _ => {
 	// Next: Put this newfound data into the sections region
 	sections.querySelectorAll(".category").forEach(k => k.remove());
 	parsedData.forEach(categoryData => addGradeSection(categoryData));
+	document.querySelectorAll(".assocSection").forEach(k => resectionalizeSelect(k, false));
 	updateGrades();
 };
 
 function addGradeSection (categoryData) {
 	let catEl = document.createElement("div");
 	catEl.className = "category";
+	let text; // later use
 	
-	let label = document.createElement("label");
-	label.textContent = categoryData.name;
+	let label = document.createElement("input");
+	label.type = "text";
+	label.className = "label";
+	label.value = categoryData.name;
 	catEl.appendChild(label);
+	
+	text = document.createElement("span");
+	text.textContent = " (";
+	catEl.appendChild(text);
 	
 	let weightInput = document.createElement("input");
 	weightInput.className = "weight";
@@ -47,12 +61,20 @@ function addGradeSection (categoryData) {
 	};
 	catEl.appendChild(weightInput);
 	
+	text = document.createElement("span");
+	text.textContent = ")";
+	catEl.appendChild(text);
+	
 	let earnedInput = document.createElement("input");
 	earnedInput.className = "earned";
 	earnedInput.type = "number";
 	earnedInput.step = "any";
 	earnedInput.value = categoryData.earned;
 	catEl.appendChild(earnedInput);
+	
+	text = document.createElement("span");
+	text.textContent = " / ";
+	catEl.appendChild(text);
 	
 	let maximumInput = document.createElement("input");
 	maximumInput.className = "maximum";
@@ -70,6 +92,7 @@ function addGradeSection (categoryData) {
 	catEl.appendChild(removeBtn);
 	
 	sections.appendChild(catEl);
+	document.querySelectorAll(".assocSection").forEach(k => resectionalizeSelect(k, true));
 }
 addSection.onclick = _ => addGradeSection({
 	"name": "New section " + newSectionCounter++,
@@ -78,13 +101,82 @@ addSection.onclick = _ => addGradeSection({
 	"maximum": 0,
 });
 
+addAssignment.onclick = _ => {
+	let asmtEl = document.createElement("div");
+	asmtEl.className = "assignment";
+	
+	let effect = document.createElement("select");
+	effect.className = "effect";
+	let addEffect = document.createElement("option");
+	addEffect.textContent = "Add assignment with score: ";
+	addEffect.value = "add";
+	let dropEffect = document.createElement("option");
+	dropEffect.textContent = "Drop assignment with score: ";
+	dropEffect.value = "drop";
+	effect.appendChild(addEffect);
+	effect.appendChild(dropEffect);
+	asmtEl.appendChild(effect);
+	
+	let assocSection = document.createElement("select");
+	assocSection.className = "assocSection";
+	resectionalizeSelect(assocSection);
+	asmtEl.appendChild(assocSection);
+	
+	let label = document.createElement("input");
+	label.type = "text";
+	label.className = "label";
+	label.value = ("Assignment " + newAssignmentCounter++);
+	asmtEl.appendChild(label);
+	
+	let earnedInput = document.createElement("input");
+	earnedInput.className = "earned";
+	earnedInput.type = "number";
+	earnedInput.step = "any";
+	earnedInput.value = 10;
+	asmtEl.appendChild(earnedInput);
+	
+	text = document.createElement("span");
+	text.textContent = " / ";
+	asmtEl.appendChild(text);
+	
+	let maximumInput = document.createElement("input");
+	maximumInput.className = "maximum";
+	maximumInput.type = "number";
+	maximumInput.step = "any";
+	maximumInput.value = 10;
+	asmtEl.appendChild(maximumInput);
+	
+	let removeBtn = document.createElement("button");
+	removeBtn.type = "button";
+	removeBtn.textContent = "Remove";
+	removeBtn.onclick = e => {
+		e.target.parentNode.remove();
+	};
+	asmtEl.appendChild(removeBtn);
+	
+	assignments.appendChild(asmtEl);
+};
+
+function resectionalizeSelect (select, keep) {
+	let oldValue = select.value;
+	select.innerHTML = "";
+	
+	document.querySelectorAll(".category").forEach((section, i) => {
+		let sectionOpt = document.createElement("option");
+		sectionOpt.textContent = section.querySelector(".label").value;
+		sectionOpt.value = i;
+		select.appendChild(sectionOpt);
+	});
+	if (keep) select.value = oldValue;
+}
+
 function updateGrades () {
 	let lines = [];
 	let originals = [];
 	let totals = [];
 	
 	document.querySelectorAll(".category").forEach(section => {
-		let name = section.querySelector("label").textContent;
+		let name = section.querySelector(".label").value;
 		let weight = parseFloat(section.querySelector(".weight").value.slice(0, -1)) / 100;
 		let earned = parseFloat(section.querySelector(".earned").value);
 		let maximum = parseFloat(section.querySelector(".maximum").value);

@@ -2,3 +2,27 @@
 	width: 600px;
 	height: 150px;
 }
+
+.label {
+	width: 30ch;
+}
+
+.weight {
+	width: 8ch;
+}
+
+.earned, .maximum {
+	width: 10ch;
+}
+
+.earned {
+	margin-left: 4em;
+}
+
+.maximum {
+	margin-right: 1em;
+}
+
+.effect, .assocSection {
+	margin-right: 2em;
+}

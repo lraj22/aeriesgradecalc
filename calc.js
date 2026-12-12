@@ -3,6 +3,7 @@ let loadData = document.getElementById("loadData");
 let sections = document.getElementById("sections");
 let addSection = document.getElementById("addSection");
 let newSectionCounter = 1;
+let grades = document.getElementById("grades");
 loadData.onclick = _ => {
 	// Convert raw text data into useful labels and numbers
 	let parsedData = dataDump.value
@@ -23,6 +24,7 @@ loadData.onclick = _ => {
 	// Next: Put this newfound data into the sections region
 	sections.querySelectorAll(".category").forEach(k => k.remove());
 	parsedData.forEach(categoryData => addGradeSection(categoryData));
+	updateGrades();
 };
 
 function addGradeSection (categoryData) {
@@ -39,7 +41,10 @@ function addGradeSection (categoryData) {
 	weightInput.step = "any";
 	weightInput.value = categoryData.weight * 100 + "%";
 	weightInput.setAttribute("data-oldvalue", weightInput.value);
-	weightInput.oninput = handlePercentageInput;
+	weightInput.oninput = e => {
+		handlePercentageInput(e);
+		updateGrades();
+	};
 	catEl.appendChild(weightInput);
 	
 	let earnedInput = document.createElement("input");
@@ -72,6 +77,36 @@ addSection.onclick = _ => addGradeSection({
 	"earned": 0,
 	"maximum": 0,
 });
+
+function updateGrades () {
+	let lines = [];
+	let originals = [];
+	let totals = [];
+	
+	document.querySelectorAll(".category").forEach(section => {
+		let name = section.querySelector("label").textContent;
+		let weight = parseFloat(section.querySelector(".weight").value.slice(0, -1)) / 100;
+		let earned = parseFloat(section.querySelector(".earned").value);
+		let maximum = parseFloat(section.querySelector(".maximum").value);
+		originals.push({ name, weight, earned, maximum });
+		totals.push({ name, weight, earned, maximum }); // eventually will include added/dropped assignments
+		let score = earned / maximum;
+		lines.push(`${name}: ${earned}/${maximum} points${isNaN(score) ? "" : ` (${fmtDec(score * 100, 2)}%)`} resulting in a total grade weight of ${fmtDec((score || 0) * weight * 100, 2)}% out of ${fmtDec(weight * 100, 2)}%.`);
+	});
+	
+	grades.innerHTML = "";
+	lines.forEach(line => {
+		let p = document.createElement("p");
+		p.textContent = line;
+		grades.appendChild(p);
+	});
+	
+	let finalGrade = totals.reduce((acc, cur) => acc + (((cur.earned / cur.maximum) || 0) * cur.weight), 0);
+	let finalGradeDeclaration = document.createElement("p");
+	finalGradeDeclaration.style.fontWeight = "bold";
+	finalGradeDeclaration.textContent = "Your final grade comes out to " + fmtDec(finalGrade * 100, 2) + "%.";
+	grades.appendChild(finalGradeDeclaration);
+}
 
 function handlePercentageInput (e) {
 	let target = e.target;
@@ -111,4 +146,10 @@ function handlePercentageInput (e) {
 	console.groupEnd();
 	
 	// todo: add section total 100% checker
+}
+
+function fmtDec (number, decimals) {
+	if (decimals < 1) return Math.floor(number).toString();
+	let str = (Math.floor(number * Math.pow(10, decimals), decimals) / Math.pow(10, decimals)).toString();
+	return (str.indexOf(".") !== -1) ? str.padEnd(str.indexOf(".") + 1 + decimals, "0") : str;
 }

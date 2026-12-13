@@ -1,6 +1,6 @@
 # Aeries Grade Calculator
 
-I made this website really quickly because I don't like the Aeries mobile app, and that's the only place in Aeries where you can test out making changes to your grade. For some reason, the website doesn't have this feature, neither on mobile nor desktop. Well, now you can simply open [the website][site], paste your gradebook in, and start editing!
+I made this website really quickly because I don't like the Aeries mobile app, and that's the only place in Aeries where you can test out making changes to your grade. For some reason, the Aeries website doesn't have this feature, neither on mobile nor desktop. Well, now you can simply open [the Grade Calculator][site], paste your gradebook in, and start editing!
 
 ## How to use
 

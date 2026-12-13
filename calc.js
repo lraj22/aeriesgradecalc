@@ -207,11 +207,16 @@ function updateGrades () {
 		let earned = parseFloat(section.querySelector(".earned").value);
 		let maximum = parseFloat(section.querySelector(".maximum").value);
 		originals.push({ name, weight, earned, maximum, index: i });
-		earned += assignments.reduce((acc, cur) => acc + ((cur.section === i) ? cur.earned : 0), 0);
-		maximum += assignments.reduce((acc, cur) => acc + ((cur.section === i) ? cur.maximum : 0), 0);
+		let addedAssignments = assignments.filter(assignment => assignment.section === i);
+		earned += addedAssignments.reduce((acc, cur) => acc + cur.earned, 0);
+		maximum += addedAssignments.reduce((acc, cur) => acc + cur.maximum, 0);
 		totals.push({ name, weight, earned, maximum, index: i }); // eventually will include added/dropped assignments
 		let score = earned / maximum;
-		lines.push(`<b>${name}</b><br>${earned}/${maximum} points${isNaN(score) ? "" : ` (${fmtDec(score * 100, 2)}%)`} resulting in a total grade weight of ${fmtDec((score || 0) * weight * 100, 2)}% out of ${fmtDec(weight * 100, 2)}%.`);
+		let message = `<b>${name}</b><br>${earned}/${maximum} points${isNaN(score) ? "" : ` (${fmtDec(score * 100, 2)}%)`} resulting in a total grade weight of ${fmtDec((score || 0) * weight * 100, 2)}% out of ${fmtDec(weight * 100, 2)}%.`;
+		if (addedAssignments.length) message += `<br>* The ${addedAssignments.length} assignment${(addedAssignments.length === 1) ? "" : "s"} you added to this section changed your overall grade by <b>${fmtDec(
+			((score || 0) - ((originals[i].earned / originals[i].maximum) || 0)) * weight * 100, 2
+		)}%</b>.`;
+		lines.push(message);
 	});
 	
 	grades.innerHTML = "";
@@ -267,12 +272,7 @@ function handleWeightPctgInput (e) {
 	
 	// confirm all sections add to 100%
 	let totalWeight = [...document.querySelectorAll(".section .weight")].map(k => parseFloat(k.value.slice(0, -1))).reduce((acc, cur) => acc + cur, 0);
-	console.log(totalWeight);
-	if (totalWeight !== 100) {
-		document.getElementById("weightWarning").style.display = "block";
-	} else {
-		document.getElementById("weightWarning").style.display = "none";
-	}
+	document.getElementById("weightWarning").style.display = ((totalWeight === 100) ? "none" : "block");
 }
 
 function fmtDec (number, decimals) {

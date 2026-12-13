@@ -28,21 +28,21 @@ loadData.onclick = _ => {
 	console.log(parsedData);
 	
 	// Next: Put this newfound data into the sections region
-	sections.querySelectorAll(".category").forEach(k => k.remove());
-	parsedData.forEach(categoryData => addGradeSection(categoryData));
+	sections.querySelectorAll(".section").forEach(k => k.remove());
+	parsedData.forEach(sectionData => addGradeSection(sectionData));
 	document.querySelectorAll(".assocSection").forEach(k => resectionalizeSelect(k, false));
 	updateGrades();
 };
 
-function addGradeSection (categoryData) {
+function addGradeSection (sectionData) {
 	let catEl = document.createElement("div");
-	catEl.className = "category";
+	catEl.className = "section";
 	let text; // later use
 	
 	let label = document.createElement("input");
 	label.type = "text";
 	label.className = "label";
-	label.value = categoryData.name;
+	label.value = sectionData.name;
 	label.oninput = _ => updateGrades();
 	catEl.appendChild(label);
 	
@@ -54,7 +54,7 @@ function addGradeSection (categoryData) {
 	weightInput.className = "weight";
 	weightInput.type = "text";
 	weightInput.step = "any";
-	weightInput.value = categoryData.weight * 100 + "%";
+	weightInput.value = sectionData.weight * 100 + "%";
 	weightInput.setAttribute("data-oldvalue", weightInput.value);
 	weightInput.oninput = e => {
 		handlePercentageInput(e);
@@ -66,11 +66,13 @@ function addGradeSection (categoryData) {
 	text.textContent = ")";
 	catEl.appendChild(text);
 	
+	catEl.appendChild(document.createElement("br"));
+	
 	let earnedInput = document.createElement("input");
 	earnedInput.className = "earned";
 	earnedInput.type = "number";
 	earnedInput.step = "any";
-	earnedInput.value = categoryData.earned;
+	earnedInput.value = sectionData.earned;
 	earnedInput.oninput = _ => updateGrades();
 	catEl.appendChild(earnedInput);
 	
@@ -82,13 +84,14 @@ function addGradeSection (categoryData) {
 	maximumInput.className = "maximum";
 	maximumInput.type = "number";
 	maximumInput.step = "any";
-	maximumInput.value = categoryData.maximum;
+	maximumInput.value = sectionData.maximum;
 	maximumInput.oninput = _ => updateGrades();
 	catEl.appendChild(maximumInput);
 	
 	let removeBtn = document.createElement("button");
 	removeBtn.type = "button";
 	removeBtn.textContent = "Remove";
+	removeBtn.className = "remove";
 	removeBtn.onclick = e => {
 		e.target.parentNode.remove();
 		document.querySelectorAll(".assocSection").forEach(k => resectionalizeSelect(k, true));
@@ -159,6 +162,7 @@ addAssignment.onclick = _ => {
 	let removeBtn = document.createElement("button");
 	removeBtn.type = "button";
 	removeBtn.textContent = "Remove";
+	removeBtn.className = "remove";
 	removeBtn.onclick = e => {
 		e.target.parentNode.remove();
 		updateGrades();
@@ -173,7 +177,7 @@ function resectionalizeSelect (select, keep) {
 	let oldValue = select.value;
 	select.innerHTML = "";
 	
-	document.querySelectorAll(".category").forEach((section, i) => {
+	document.querySelectorAll(".section").forEach((section, i) => {
 		let sectionOpt = document.createElement("option");
 		sectionOpt.textContent = section.querySelector(".label").value;
 		sectionOpt.value = i;
@@ -197,7 +201,7 @@ function updateGrades () {
 		})
 	});
 	
-	document.querySelectorAll(".category").forEach((section, i) => {
+	document.querySelectorAll(".section").forEach((section, i) => {
 		let name = section.querySelector(".label").value;
 		let weight = parseFloat(section.querySelector(".weight").value.slice(0, -1)) / 100;
 		let earned = parseFloat(section.querySelector(".earned").value);
@@ -207,13 +211,13 @@ function updateGrades () {
 		maximum += assignments.reduce((acc, cur) => acc + ((cur.section === i) ? cur.maximum : 0), 0);
 		totals.push({ name, weight, earned, maximum, index: i }); // eventually will include added/dropped assignments
 		let score = earned / maximum;
-		lines.push(`${name}: ${earned}/${maximum} points${isNaN(score) ? "" : ` (${fmtDec(score * 100, 2)}%)`} resulting in a total grade weight of ${fmtDec((score || 0) * weight * 100, 2)}% out of ${fmtDec(weight * 100, 2)}%.`);
+		lines.push(`<b>${name}</b><br>${earned}/${maximum} points${isNaN(score) ? "" : ` (${fmtDec(score * 100, 2)}%)`} resulting in a total grade weight of ${fmtDec((score || 0) * weight * 100, 2)}% out of ${fmtDec(weight * 100, 2)}%.`);
 	});
 	
 	grades.innerHTML = "";
 	lines.forEach(line => {
 		let p = document.createElement("p");
-		p.textContent = line;
+		p.innerHTML = line;
 		grades.appendChild(p);
 	});
 	

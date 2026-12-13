@@ -7,27 +7,32 @@
 		<link rel="stylesheet" href="./calc.css">
 	</head>
 	<body>
-		<h1>Aeries Grade Calculator</h1>
-		
-		<h2>Import</h2>
-		<p>Open the gradebook details for a course. Select all the text on the page and paste it into the textbox below -- it will find the necessary information and autofill it. Feel free to copy just the table if you prefer. Or, you can manually edit the grade sections below.</p>
-		<textarea id="dataDump"></textarea><br>
-		<button type="button" id="loadData">Load point totals</button>
-		
-		<h2>Grade Sections</h2>
-		<p>Confirm and edit your grade sections below.</p>
-		<p>Please enter, from left to right, the (1) Section name, (2) Section weight, (3) Points earned, and (4) Points available.</p>
-		<div id="sections"></div>
-		<button type="button" id="addSection">Add section</button>
-		
-		<h2>Add/drop Assignments</h2>
-		<p>Test out how your grade changes when you edit your assignments. To edit an assignment grade, drop it and add the new grade.<br>To add extra credit points, set the maximum points to 0. To remove points, enter negative values.</p>
-		<div id="assignments"></div>
-		<button type="button" id="addAssignment">New assignment</button>
-		
-		<h2>Grades</h2>
-		<p>Your grades will look like this, considering your edits.</p>
-		<div id="grades"></div>
+		<div id="root">
+			<div id="rootScroll">
+				<h1>Aeries Grade Calculator</h1>
+				
+				<h2>Import</h2>
+				<p>Open the gradebook details for a course. Select all the text on the page and paste it into the textbox below -- it will find the necessary information and autofill it. Feel free to copy just the table if you prefer. Or, you can manually edit the grade sections below.</p>
+				<textarea id="dataDump"></textarea><br>
+				<button type="button" id="loadData">Load point totals</button>
+				
+				<h2>Grade Sections</h2>
+				<p>Confirm and edit your grade sections below.</p>
+				<p>Please enter, from left to right, the (1) Section name, (2) Section weight, (3) Points earned, and (4) Points available.</p>
+				<div id="sections"></div>
+				<button type="button" id="addSection">Add section</button>
+				
+				<h2>Add/drop Assignments</h2>
+				<p>Test out how your grade changes when you edit your assignments. To edit an assignment grade, drop it and add the new grade.<br>To add extra credit points, set the points available to 0. To remove points, enter negative values.</p>
+				<p>Please enter, from left to right, (1) Add/drop, (2) Applicable grade section, (3) Assignment name, (4) Points earned, and (5) Points available.</p>
+				<div id="assignments"></div>
+				<button type="button" id="addAssignment">New assignment</button>
+				
+				<h2>Grades</h2>
+				<p>Your grades will look like this, considering your edits.</p>
+				<div id="grades"></div>
+			</div>
+		</div>
 		
 		<script src="./calc.js" defer></script>
 	</body>

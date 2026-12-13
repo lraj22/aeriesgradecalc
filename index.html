@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en-US">
 	<head>
-		<meta charset="UTF-8">
+		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="description" content="Add/drop assignments from your gradebook to see how that next test will affect your grade!">
 		<title>Aeries Grade Calculator</title>
 		<link rel="stylesheet" href="./calc.css">
 	</head>
@@ -14,7 +15,7 @@
 				<h2>Import</h2>
 				<p>Open the gradebook details for a course. Select all the text on the page and paste it into the textbox below -- it will find the necessary information and autofill it. Feel free to copy just the table if you prefer. Or, you can manually edit the grade sections below.</p>
 				<textarea id="dataDump"></textarea><br>
-				<button type="button" id="loadData">Load point totals</button>
+				<button type="button" id="loadData">Import</button>
 				
 				<h2>Grade Sections</h2>
 				<p>Confirm and edit your grade sections below.</p>
@@ -33,6 +34,8 @@
 				<div id="grades"></div>
 			</div>
 		</div>
+		
+		<div id="credits">Made with 💖 by <a href="https://github.com/lraj22" target="_blank">Lakshya Raj</a></div>
 		
 		<script src="./calc.js" defer></script>
 	</body>

@@ -55,7 +55,7 @@
 	height: 100%;
 }
 
-#root, input, select, button {
+:root, input, select, button {
 	font-family: Georgia, Times, "Times New Roman", serif;
 }
 
@@ -74,4 +74,11 @@ h1 {
 
 .remove {
 	float: right;
+}
+
+#credits {
+	position: fixed;
+	bottom: 1vh;
+	left: 50%;
+	transform: translate(-50%, -50%);
 }

@@ -57,7 +57,7 @@ function addGradeSection (sectionData) {
 	weightInput.value = sectionData.weight * 100 + "%";
 	weightInput.setAttribute("data-oldvalue", weightInput.value);
 	weightInput.oninput = e => {
-		handlePercentageInput(e);
+		handleWeightPctgInput(e);
 		updateGrades();
 	};
 	catEl.appendChild(weightInput);
@@ -228,7 +228,7 @@ function updateGrades () {
 	grades.appendChild(finalGradeDeclaration);
 }
 
-function handlePercentageInput (e) {
+function handleWeightPctgInput (e) {
 	let target = e.target;
 	let oldValue = target.getAttribute("data-oldvalue");
 	console.group(oldValue, target.value);
@@ -265,7 +265,14 @@ function handlePercentageInput (e) {
 	target.setAttribute("data-oldvalue", target.value);
 	console.groupEnd();
 	
-	// todo: add section total 100% checker
+	// confirm all sections add to 100%
+	let totalWeight = [...document.querySelectorAll(".section .weight")].map(k => parseFloat(k.value.slice(0, -1))).reduce((acc, cur) => acc + cur, 0);
+	console.log(totalWeight);
+	if (totalWeight !== 100) {
+		document.getElementById("weightWarning").style.display = "block";
+	} else {
+		document.getElementById("weightWarning").style.display = "none";
+	}
 }
 
 function fmtDec (number, decimals) {

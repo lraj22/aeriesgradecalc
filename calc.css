@@ -1,5 +1,5 @@
 #dataDump {
-	width: 600px;
+	width: 80%;
 	height: 150px;
 }
 
@@ -83,7 +83,26 @@ h1 {
 
 #credits {
 	position: fixed;
-	bottom: 1vh;
+	bottom: 0;
 	left: 50%;
 	transform: translate(-50%, -50%);
+	width: 100%;
+	text-align: center;
+}
+
+@media (max-width: 600px) {
+	#root {
+		width: 100vw;
+		height: 100vh;
+		border: 4px solid lightsteelblue;
+		padding: 1em;
+	}
+}
+
+@media (max-width: 1000px) and (min-width: 601px) {
+	#root {
+		width: 80vw;
+		height: 100vh;
+		border: 4px solid lightsteelblue;
+	}
 }

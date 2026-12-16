@@ -24,8 +24,13 @@ loadData.onclick = _ => {
 		"weight": parseFloat(k[1].slice(0, -1)) / 100, // something like "60.00%" -> "60.00" -> 60 -> 0.6
 		"earned": parseFloat(k[2]), // something like "143.5" -> 143.5
 		"maximum": parseFloat(k[3]), // something like "150" -> 150
-	}));
+	})).filter(k => !isNaN(k.weight));
 	console.log(parsedData);
+	
+	if (parsedData.length === 0) {
+		alert(`ERROR: No grade sections detected.\n\nMake sure you scroll all the way to the bottom of the gradebook page and copy the ENTIRE table labeled "Totals". Don't miss any of the rows.\n\nAlternatively, if you used Ctrl+A and Ctrl+C, ensure that the table is part of the text you copied.`);
+		return;
+	}
 	
 	// Next: Put this newfound data into the sections region
 	sections.querySelectorAll(".section").forEach(k => k.remove());
